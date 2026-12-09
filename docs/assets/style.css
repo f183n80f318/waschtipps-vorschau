@@ -786,3 +786,69 @@ ol.wr-tipps p { font-size: 1rem; }
 .info-text dt { font-weight: 700; margin-top: 6px; }
 .info-text dd { margin: 0; }
 .info-text[hidden] { display: none; }
+
+/* ================= Runde 3: Startseite neu, Downloads mit drei Ansichten ================= */
+/* Lange Wörter in Kästen sauber trennen statt über den Rand laufen lassen */
+.symbolraster button, .auswahl button, .wahl-knoepfe button, .beispiele a, ul.fragenkarten a, .dok h3, .symbole-start span, .dok-ansicht strong {
+  hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
+}
+.symbolraster button { padding-inline: 8px; }
+
+/* Links in neuem Tab: kleiner Pfeil, für Screenreader ausgesprochen */
+a[target="_blank"]::after { content: "\2197" / " (öffnet in neuem Tab)"; display: inline-block; margin-left: 0.2em; font-size: 0.85em; text-decoration: none; }
+.dok-aktionen a[target="_blank"]::after { margin-left: 0.35em; }
+
+/* Aktuell: Tipp des Monats und Waschrechner direkt unter der Suche */
+.aktuell { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .aktuell { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; } }
+.marke { display: inline-block; align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--wt-nachtblau); color: var(--wt-weiss); font-size: var(--wt-klein); font-weight: 700; }
+.tipp-karte { display: grid; grid-template-columns: minmax(0, 1fr); border: 2px solid var(--wt-nachtblau); border-radius: var(--wt-radius); overflow: hidden; background: var(--wt-weiss); }
+@media (min-width: 640px) { .tipp-karte { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+.tipp-karte img { width: 100%; height: 100%; min-height: 200px; max-height: 420px; object-fit: cover; display: block; }
+.tipp-karte .tipp-text { padding: 20px; gap: 12px; }
+.tipp-karte .tipp-text h2 { font-size: var(--wt-kurz); line-height: 1.2; }
+@media (min-width: 900px) { .tipp-karte .tipp-text { padding: 28px; } }
+.pfeil-link { font-weight: 700; }
+.pfeil-link .ico { vertical-align: -0.2em; margin-left: 4px; }
+.rechner-karte { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 300px; padding: 22px; border-radius: var(--wt-radius); background: var(--wt-tuerkis); color: var(--wt-nachtblau); text-decoration: none; overflow: hidden; }
+.rechner-karte:hover { color: var(--wt-nachtblau); }
+.rechner-titel { font-family: var(--wt-font-kopf); font-weight: 700; font-size: var(--wt-h2); line-height: 1.1; max-width: 16ch; }
+.rechner-satz { font-size: 1.1875rem; max-width: 24ch; }
+.rechner-bild { width: min(85%, 330px); height: auto; margin: auto 0 0 auto; transition: transform var(--wt-d-mittel) var(--wt-ease); }
+.rechner-los { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: var(--wt-radius); background: var(--wt-nachtblau); color: var(--wt-weiss); font-weight: 700; font-size: 1.125rem; }
+.rechner-karte:hover .rechner-los { background: var(--wt-petrol-dunkel); }
+.rechner-karte:focus-visible { outline: 3px solid var(--wt-nachtblau); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { .rechner-karte:hover .rechner-bild { transform: translateY(-4px); } }
+@media (min-width: 900px) { .rechner-los { position: absolute; left: 22px; bottom: 22px; } }
+
+/* Pflegesymbole: helles Feld mitten im Inhalt, Symbole einzeln antippbar */
+.symbole-feld { display: grid; gap: 20px; padding: 24px; border-radius: var(--wt-radius); background: var(--wt-hellblau); border: 2px solid var(--wt-tuerkis); align-items: center; }
+@media (min-width: 1000px) { .symbole-feld { grid-template-columns: minmax(0, 1fr) auto; padding: 32px; } .symbole-feld .knopf-haupt { grid-column: 1 / -1; justify-self: start; } }
+.symbole-text p { margin-top: 8px; }
+.symbole-start { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+@media (min-width: 1000px) { .symbole-start { grid-template-columns: repeat(5, 108px); } }
+.symbole-start a { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; padding: 10px 6px; border: 2px solid var(--wt-linie); border-radius: var(--wt-radius); background: var(--wt-weiss); color: var(--wt-nachtblau); text-decoration: none; text-align: center; font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
+.symbole-start a:hover { border-color: var(--wt-nachtblau); }
+.symbole-start img { width: 52px; height: 52px; object-fit: contain; }
+
+/* Wer steht dahinter */
+.fw-info { display: grid; gap: 20px; align-items: center; padding: 24px; border-top: 4px solid var(--wt-tuerkis); background: var(--wt-hellgrau); border-radius: 0 0 var(--wt-radius) var(--wt-radius); }
+@media (min-width: 768px) { .fw-info { grid-template-columns: 120px minmax(0, 1fr); gap: 32px; padding: 32px; } }
+.fw-info img { width: 96px; height: auto; }
+@media (min-width: 768px) { .fw-info img { width: 120px; } }
+.fw-info p { margin-top: 10px; max-width: 60rem; }
+.fw-info .knopf-neben { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Download: drei Ansichten */
+.dok-ansicht ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .dok-ansicht ul { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.dok-ansicht a { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 12px 16px; border: 2px solid var(--wt-nachtblau); border-radius: var(--wt-radius); background: var(--wt-weiss); color: var(--wt-nachtblau); text-decoration: none; }
+.dok-ansicht a strong { display: inline-flex; align-items: center; gap: 6px; font-size: 1.0625rem; }
+.dok-ansicht a span { font-size: var(--wt-klein); color: var(--wt-grau); }
+.dok-ansicht a:hover { background: var(--wt-hellblau); }
+.dok-ansicht a[aria-current="page"] { background: var(--wt-nachtblau); color: var(--wt-weiss); }
+.dok-ansicht a[aria-current="page"] span { color: var(--wt-weiss); }
+.dok-ansicht a { position: relative; }
+.dok-ansicht a[target="_blank"]::after { position: absolute; top: 12px; right: 14px; }
+.dok-kurz .inhalt-text h2 { font-size: var(--wt-kurz); margin-top: 1.4em; }
+.dok-kurz .inhalt-text > p:first-child { font-size: var(--wt-kurz); }

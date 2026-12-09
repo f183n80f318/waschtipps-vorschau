@@ -89,6 +89,12 @@
           var text = e[feld[0]];
           if (text.indexOf(w) >= 0) { p += feld[1] * gewicht; treffer = true; }
         });
+        if (!treffer && w.length > 5) {
+          var stamm = w.replace(/(en|er|es|em|e|n|s)$/, "");
+          if (stamm.length >= 5) [["t", 4], ["f", 3], ["k", 2], ["z", 1.5], ["x", 0.4]].forEach(function (feld) {
+            if (e[feld[0]].indexOf(stamm) >= 0) { p += feld[1] * gewicht; treffer = true; }
+          });
+        }
         if (!treffer && w.length > 4) {
           var tw = (e.t + " " + e.f + " " + e.k).split(" ");
           for (var i = 0; i < tw.length; i++) {
@@ -96,7 +102,7 @@
           }
         }
       });
-      return { e: e, p: p };
+      return { e: e, p: p * ({ Download: 0.6, Thema: 0.8 }[e.typ] || 1) };
     }).filter(function (r) { return r.p > 0; }).sort(function (a, b) { return b.p - a.p; })
       .filter(function (r, i, alle) { return r.p >= Math.max(2, alle[0].p * 0.3); });
   }
@@ -114,16 +120,16 @@
     if (feld) feld.value = q;
     if (!q) { ziel.innerHTML = '<p>Geben Sie oben ein, was Sie wissen möchten, zum Beispiel „Rotwein auf der Bluse“.</p>'; return; }
     var r = suche(q);
-    var html = '<p class="anzahl" role="status"><strong>' + r.length + (r.length === 1 ? " Antwort" : " Antworten") + "</strong> auf „" + esc(q) + "“</p>";
+    var html = '<p class="anzahl" role="status"><strong>' + r.length + (r.length === 1 ? " Treffer" : " Treffer") + "</strong> auf „" + esc(q) + "“</p>";
     if (!r.length) {
       html += '<div class="karte stapel"><p>Dazu haben wir leider nichts gefunden. Versuchen Sie es mit anderen Wörtern oder mit einer dieser Fragen:</p><div class="beispiele">' +
         (window.WT_BEISPIELE || []).map(function (b) { return '<a href="' + basis + b.u + '">' + esc(b.t) + "</a>"; }).join("") +
         '</div><p><a href="' + basis + 'problem.html">Oder: Ich habe ein Problem – in zwei Fragen zur Lösung</a></p></div>';
     } else {
       var b = r[0].e;
-      html += '<div class="kurz"><span class="beschriftung">Beste Antwort</span><h2><a href="' + basis + b.u + '">' + esc(b.titel) + '</a></h2><p class="inhalt">' + esc(b.kurz) + '</p><p><a href="' + basis + b.u + '">Ganze Antwort lesen</a></p></div>';
+      html += '<div class="kurz"><span class="beschriftung">' + (b.typ === "Antwort" ? "Beste Antwort" : "Bester Treffer: " + esc(b.typ === "Download" ? b.thema : b.typ)) + '</span><h2><a href="' + basis + b.u + '">' + esc(b.titel) + '</a></h2><p class="inhalt">' + esc(b.kurz) + '</p><p><a href="' + basis + b.u + '">' + ({ Werkzeug: "Öffnen", Download: "Zusammenfassung lesen", Thema: "Zum Thema" }[b.typ] || "Ganze Antwort lesen") + "</a></p></div>";
       if (r.length > 1) {
-        html += '<h2>Weitere Antworten</h2><ul class="fragenliste">' + r.slice(1, 12).map(function (x) {
+        html += '<h2>Weitere Treffer</h2><ul class="fragenliste">' + r.slice(1, 20).map(function (x) {
           return '<li><a href="' + basis + x.e.u + '"><span class="thema-punkt" style="--punkt:' + x.e.farbe + '">' + esc(x.e.thema) + '</span><span class="frage">' + esc(x.e.titel) + '</span><span class="anriss">' + esc(x.e.kurz.split(/(?<=[.!?])\s/)[0]) + "</span></a></li>";
         }).join("") + "</ul>";
       }
@@ -254,6 +260,18 @@
       feld.querySelector("h3").focus();
     });
   });
+  /* Symbol von der Startseite (pflegesymbole.html#symbol-w40) direkt öffnen */
+  var ziel = /^#symbol-([\w-]+)$/.exec(location.hash);
+  if (ziel) {
+    var versuch = 0;
+    (function oeffne() {
+      var k = document.querySelector('.symbolraster button[data-symbol="' + ziel[1] + '"]');
+      if (!k) return;
+      if (!(window.WT_SYMBOLE || {})[ziel[1]]) { if (versuch++ < 40) setTimeout(oeffne, 100); return; }
+      k.scrollIntoView({ block: "center" });
+      k.click();
+    })();
+  }
 })();
 
 /* ================= Runde 2: Interaktionen ================= */

@@ -168,7 +168,6 @@
       '<label class="rv-feld">Ihr Name <span class="rv-klein">(freiwillig, damit wir nachfragen können)</span><input id="rv-name" value="' + esc(state.name) + '" autocomplete="name"></label>' +
       '<div><p class="rv-frage">Was möchten Sie tun?</p><div class="rv-werkzeuge">' +
       werkzeug("kommentar", ICO.blase, "Etwas kommentieren", "Danach auf die Stelle klicken oder Text markieren") +
-      werkzeug("aendern", ICO.stift, "Text ändern", "Danach auf einen Text klicken und ihn umschreiben") +
       '<button type="button" class="rv-werkzeug" data-a="allgemein"><span class="rv-sym">' + ICO.seite + "</span><b>Zur ganzen Seite</b><small>Allgemeiner Eindruck, fehlende Inhalte</small></button>" +
       '</div></div><form id="rv-allgemein" class="rv-feld" hidden><label for="rv-allgemein-text">Ihr Kommentar zur ganzen Seite</label><textarea id="rv-allgemein-text" rows="4"></textarea>' +
       '<div class="rv-reihe"><button class="rv-knopf" type="submit">Speichern</button><button class="rv-knopf neben" type="button" data-a="allgemein-zu">Abbrechen</button></div></form>' +
@@ -428,22 +427,22 @@
   /* ---------- Ansicht der Tabelle (wie sie bei der Redaktion ankommt) ---------- */
   var BEISPIELE = [
     { zeit: "2026-11-24T09:12:00", name: "Beispiel", seite: "Startseite", art: "kommentar", stelle: "Geräte", kommentar: "Warum ist die Kachel lila? Passt farblich nicht zu den anderen." },
-    { zeit: "2026-11-24T09:15:00", name: "Beispiel", seite: "Startseite", art: "aenderung", stelle: "Tipps zum Waschen, Spülen und Putzen. Fragen Sie einfach in Ihren eigenen Worten.", alt: "Fragen Sie einfach in Ihren eigenen Worten.", neu: "Stellen Sie Ihre Frage einfach so, wie Sie sie im Alltag stellen würden.", kommentar: "klingt freundlicher" },
+    { zeit: "2026-11-24T09:15:00", name: "Beispiel", seite: "Startseite", art: "kommentar", stelle: "Fragen Sie einfach in Ihren eigenen Worten.", kommentar: "Vorschlag: „Stellen Sie Ihre Frage einfach so, wie Sie sie im Alltag stellen würden.“ Klingt freundlicher." },
     { zeit: "2026-11-24T10:02:00", name: "Beispiel", seite: "Welches Waschmittel brauche ich für Wolle?", art: "allgemein", stelle: "ganze Seite", kommentar: "Hier fehlt der Hinweis auf das Wollsiegel." }
   ];
   function tabelle() {
     var zeilen = BEISPIELE.map(function (e) { e.beispiel = true; return e; }).concat(state.eintraege);
     var art = { kommentar: "Kommentar", aenderung: "Textvorschlag", allgemein: "Ganze Seite" };
-    var sp = ["Zeitpunkt", "Name", "Seite", "Art", "Stelle auf der Seite", "Kommentar", "Vorschlag (alt → neu)"];
+    var sp = ["Zeitpunkt", "Name", "Seite", "Art", "Stelle auf der Seite", "Kommentar"];
     ansicht.innerHTML = '<div class="rv-blatt"><div class="rv-blatt-kopf"><div><h2 id="rv-blatt-titel">So kommt das Feedback bei der Redaktion an</h2>' +
       "<p>Jede Anmerkung landet sofort als eine Zeile in einer Google-Tabelle im Konto der Redaktion. Die Prüfenden sehen diese Tabelle nicht und brauchen kein Konto. Die Tabelle lässt sich als CSV oder Excel herunterladen und an Claude weitergeben.</p></div>" +
       '<button type="button" class="rv-zu" aria-label="Schließen">' + ICO.zu + "</button></div>" +
       '<div class="rv-dateiname">' + ICO.tabelle + "waschtipps-Feedback (Google Tabelle) · graue Zeilen sind Beispiele</div>" +
-      '<div class="rv-blatt-rahmen"><table><thead><tr><th class="rv-zeile"></th>' + sp.map(function (s, i) { return '<th class="rv-spalte">' + "ABCDEFG"[i] + "</th>"; }).join("") + "</tr>" +
+      '<div class="rv-blatt-rahmen"><table><thead><tr><th class="rv-zeile"></th>' + sp.map(function (s, i) { return '<th class="rv-spalte">' + "ABCDEF"[i] + "</th>"; }).join("") + "</tr>" +
       '<tr><th class="rv-zeile">1</th>' + sp.map(function (s) { return "<th>" + s + "</th>"; }).join("") + "</tr></thead><tbody>" +
       zeilen.map(function (e, i) {
         return '<tr class="' + (e.beispiel ? "beispiel" : "") + '"><td class="rv-zeile">' + (i + 2) + "</td><td>" + esc(zeit(e.zeit)) + "</td><td>" + esc(e.name || "–") + "</td><td>" + esc(e.seite) + "</td><td>" + art[e.art] +
-          "</td><td>" + esc(kurz(e.zitat || e.stelle, 90)) + "</td><td>" + esc(e.kommentar || "") + '</td><td class="rv-diff-zelle">' + (e.art === "aenderung" ? diff(e.alt, e.neu) : "") + "</td></tr>";
+          "</td><td>" + esc(kurz(e.zitat || e.stelle, 90)) + "</td><td>" + esc(e.kommentar || "") + (e.art === "aenderung" ? " (" + esc(e.alt) + " → " + esc(e.neu) + ")" : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
       '<div class="rv-blatt-fuss"><span class="rv-klein">Notlösung ohne Internet: Die eigenen Anmerkungen lassen sich als Text kopieren und per E-Mail schicken.</span><button type="button" class="rv-knopf neben" data-a="kopieren">Eigene Anmerkungen als Text kopieren</button></div></div>';
     ansicht.hidden = false;
@@ -496,11 +495,10 @@
   function schritte() {
     var hauptziel = document.querySelector("main h1") || document.querySelector("main h2");
     return [
-      { titel: "Willkommen in der Vorschau", text: "Sie sehen einen Entwurf der neuen Website waschtipps.de. Wir freuen uns über Ihre Anmerkungen: was unklar ist, was fehlt oder was nicht stimmt. Diese kurze Anleitung zeigt Ihnen in fünf Schritten, wie das geht." },
+      { titel: "Willkommen in der Vorschau", text: "Sie sehen einen Entwurf der neuen Website waschtipps.de. Wir freuen uns über Ihre Anmerkungen: was unklar ist, was fehlt oder was nicht stimmt. Diese kurze Anleitung zeigt Ihnen in wenigen Schritten, wie das geht." },
       { ziel: function () { return start; }, vor: function () { oeffnen(false); }, titel: "Hier geht es los", text: "Mit dem Knopf „Feedback“ unten rechts öffnen Sie jederzeit den Werkzeugkasten." },
       { ziel: function () { return panel.querySelector("[data-modus='kommentar']"); }, vor: function () { oeffnen(true, true); }, titel: "Etwas kommentieren", text: "Wählen Sie „Etwas kommentieren“. Danach klicken Sie auf die Stelle der Seite, die Sie meinen." },
       { ziel: function () { return hauptziel; }, vor: function () { oeffnen(false); if (hauptziel) hauptziel.scrollIntoView({ block: "center" }); }, titel: "Auf die Stelle klicken", text: "Zum Beispiel auf diese Überschrift. Eine gestrichelte Linie zeigt, welche Stelle gemeint ist. Dann öffnet sich ein Feld für Ihren Kommentar. Nach dem Speichern erscheint an der Stelle eine Nummer." },
-      { ziel: function () { return panel.querySelector("[data-modus='aendern']"); }, vor: function () { oeffnen(true, true); }, titel: "Text ändern", text: "Mit „Text ändern“ klicken Sie auf einen Text und schreiben ihn direkt um. Wir sehen dann den alten und den neuen Text." },
       { ziel: function () { return panel.querySelector("[data-a='datei']") || panel.querySelector(".rv-fuss"); }, vor: function () { oeffnen(true, true); var f = panel.querySelector(".rv-fuss"); if (f) f.scrollIntoView({ block: "end" }); },
         titel: CFG.endpoint ? "Alles wird gespeichert" : "Am Ende: herunterladen und schicken",
         text: CFG.demo ? "In dieser Demo bleiben Ihre Anmerkungen im Browser. Hier sehen Sie, wie sie bei der Redaktion ankommen."
